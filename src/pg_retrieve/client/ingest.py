@@ -221,7 +221,7 @@ def doc_id_of(rel: Path) -> str:
 def read(path: Path, doc_id: str) -> Doc:
     if not DOC_ID.match(doc_id):
         raise ValueError(f"doc_id {doc_id!r} has characters outside [A-Za-z0-9._:-]")
-    text = normalise_text(path.read_text(encoding="utf-8"))
+    text = normalise_text(path.read_text(encoding="utf-8-sig"))
     paged = pages_from_markers(text, first_page_of(text))
     return Doc(doc_id, path, paged.text, paged.pages)
 

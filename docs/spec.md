@@ -2083,7 +2083,7 @@ document_changes(seq bigserial PRIMARY KEY, collection_id, doc_id, version NULL,
   serialise exactly as the server does, so a client's manifest hashes equal the server's.
 - **`frontmatter`** is the parsed YAML header (raw text stays in `text`). A header that
   does not parse is not an error: `frontmatter` is empty and the response carries a
-  warning.
+  warning. An optional leading Unicode byte order mark does not affect recognition.
 - **`metadata`** is `frontmatter` with the ingest payload's `metadata` object merged over
   it, key by key at the top level; the payload wins. Profile fields and aliases are
   derived from it (7).
@@ -2486,7 +2486,7 @@ same client library, `pg_retrieve.client`, and the same endpoints.
   `PG_RETRIEVE_URL`, the token from `PG_RETRIEVE_TOKEN` only, as for `pg-retrieve mcp`.
 - **Files.** Every `*.md` file below the directory, in sorted order. Files and
   directories whose names start with `.` are skipped, and symbolic links to directories
-  are not followed. A file must be UTF-8.
+  are not followed. A file must be UTF-8. The CLI ignores an optional leading byte order mark.
 - **`doc_id`.** The relative path without the `.md` extension, with `/` replaced by `.`:
   `notes/1991/n-123.md` becomes `notes.1991.n-123`. A path with a character outside
   `[A-Za-z0-9._:-]` fails that file. Two files that map to the same id (`a/b.md` and

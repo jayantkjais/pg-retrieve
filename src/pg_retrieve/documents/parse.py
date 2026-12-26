@@ -32,14 +32,16 @@ def _plain(value: Any) -> Any:
 
 def split_frontmatter(text: str) -> Parsed:
     """The YAML mapping between `---` and `---` (or `...`) at the start, if any."""
-    if not text.startswith("---\n"):
+    start = int(text.startswith("\ufeff"))
+    if not text.startswith("---\n", start):
         return Parsed({}, 0)
-    pos = 4
+    header_start = start + 4
+    pos = header_start
     while True:
         end = text.find("\n", pos)
         line = text[pos:] if end < 0 else text[pos:end]
         if line.rstrip() in ("---", "..."):
-            header = text[4:pos]
+            header = text[header_start:pos]
             body_start = len(text) if end < 0 else end + 1
             break
         if end < 0:

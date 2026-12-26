@@ -18,6 +18,14 @@ def test_frontmatter_and_body() -> None:
     assert parsed.warnings == []
 
 
+def test_frontmatter_and_body_offsets_with_bom() -> None:
+    text = "\ufeff" + DOC
+    parsed = split_frontmatter(text)
+    assert parsed.frontmatter == split_frontmatter(DOC).frontmatter
+    assert text[parsed.body_start :] == DOC[split_frontmatter(DOC).body_start :]
+    assert parsed.warnings == []
+
+
 @pytest.mark.parametrize(
     ("text", "warning"),
     [

@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from helpers import Cli, h, make_collection, token_for
 
 from pg_retrieve.client import Client, MarkerError, content_hash, pages_from_markers
-from pg_retrieve.client.ingest import IngestError, doc_id_of, ingest, markdown_files, run
+from pg_retrieve.client.ingest import IngestError, doc_id_of, ingest, markdown_files, read, run
 
 # page markers (10.7) ----------------------------------------------------------------------
 
@@ -79,6 +79,17 @@ def test_files_and_ids(tmp_path: Path) -> None:
     found = [p.relative_to(tmp_path).as_posix() for p in markdown_files(tmp_path)]
     assert found == ["b.md", "a/x.md"]
     assert doc_id_of(Path("notes/1991/n-123.md")) == "notes.1991.n-123"
+
+
+def test_read_file_with_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "article.md"
+    text = "---\nsource:\n  first_page: 3\n---\n# Article\n\n<!-- page-break -->\n\nMore text\n"
+    path.write_text(text, encoding="utf-8")
+    expected = read(path, "article")
+    path.write_text(text, encoding="utf-8-sig")
+    assert read(path, "article") == expected
+    assert expected.pages is not None
+    assert expected.pages[0]["page"] == 3
 
 
 # against the service ----------------------------------------------------------------------
